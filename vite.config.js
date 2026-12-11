@@ -11,7 +11,7 @@ export default defineConfig({
 
 
 // git add .
-// git commit -m "message yahan likho"
+// git commit -m "Missing required environment variable : MONGODB_URI"
 // git push
 
 
