@@ -5,3 +5,16 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
 })
+
+
+
+
+
+// git add .
+// git commit -m "message yahan likho"
+// git push
+
+
+// git commit -m "test: add failing test for user registration"     # Red
+// git commit -m "feat: implement user registration endpoint"        # Green
+// git commit -m "refactor: extract validation into a helper"        # Refactor

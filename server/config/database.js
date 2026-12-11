@@ -1,8 +1,8 @@
 const mongoose = require("mongoose")
-require("dotenv").config();
-
+// require("dotenv").config();
+const { env } = require('./env');
 exports.connect = ()=>{
-    mongoose.connect(process.env.MONGODB_URL,{
+    mongoose.connect(env.mongoUri,{
         // useNewUrlParser: true,
         // useUnifiedTopology:true,
     })
