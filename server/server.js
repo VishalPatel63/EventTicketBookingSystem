@@ -1,11 +1,19 @@
-const express = require("express");
-const app = express();
-const database = require("./config/database")
-const {cloudinaryConnect} = require("./config/cloudinary");
-require('dotenv').config
-const PORT = process.env.PORT || 4000;
+
+
+
+// server/server.js
+//
+// Server shuru karta hai: settings check, database aur cloudinary connect, phir port par sunna.
+
+const app = require('./app');
+const { env, validateEnvironment } = require('./config/env');
+const database = require('./config/database');
+const { cloudinaryConnect } = require('./config/cloudinary');
+
+validateEnvironment();
 database.connect();
 cloudinaryConnect();
-app.listen(PORT, ()=>{
-    console.log(`App is running on port number ${PORT}`)
-})
+
+app.listen(env.port, () => {
+  console.log(`App is running on port number ${env.port}`);
+});
