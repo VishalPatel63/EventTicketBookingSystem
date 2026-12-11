@@ -6,7 +6,7 @@ async function registerUser(name,email, password){
     const passwordHash = await bcrypt.hash(password,12);
     const user  = await User.create({
         name:name.trim(), 
-        email:email.trim().toLoweCase(),
+        email:email.trim().toLowerCase(),
         passwordHash
     });
     return {
@@ -20,7 +20,7 @@ async function registerUser(name,email, password){
 
 async function authenticateUser(email, password){
     const user = await User.findOne({
-          email:email.trim().toLoweCase()
+          email:email.trim().toLowerCase()
     }).select('+passwordHash');
     if(!user || !(await bcrypt.compare(password, user.passwordHash))){
         throw new HttpError(401, 'Invalid email or password');
