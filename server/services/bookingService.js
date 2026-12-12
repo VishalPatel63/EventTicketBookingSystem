@@ -44,5 +44,58 @@ async function bookEvent(userId, eventId, tickets) {
     throw error;
   }
 }
+async function getUserBookings(userId) {
+  return await Booking.find({
+    userId: new Types.ObjectId(String(userId))
+  })
+    .populate('eventId')
+    .sort({ createdAt: -1 });
+}
 
-module.exports = { bookEvent };
+async function cancelBooking(userId, bookingId) {
+  if (!mongoose.isValidObjectId(bookingId)) {
+    throw new HttpError(404, 'Booking not found');
+  }
+
+  const booking = await Booking.findOne({
+    _id: bookingId,
+    userId: new Types.ObjectId(String(userId))
+  });
+
+  if (!booking) {
+    throw new HttpError(404, 'Booking not found');
+  }
+
+  const event = await Event.findById(booking.eventId);
+
+  if (!event) {
+    throw new HttpError(404, 'Event not found');
+  }
+
+  if (event.dateTime <= new Date()) {
+    throw new HttpError(400, 'Cannot cancel booking after event has started');
+  }
+
+  event.seatsAvailable += booking.tickets;
+  await event.save();
+
+  await booking.deleteOne();
+
+  return { booking, event };
+}
+
+async function addEventSeats (eventId, seats){
+    if (!Number.isInteger(seats) || seats < 1) {
+        throw new HttpError(400, 'Seats must be a whole number of at least 1');
+    }
+    if (!isObjectId(eventId))
+        throw new HttpError(404, 'Event not found');
+    const event = await Event.findByIdAndUpdate(eventId, { $inc: { seatsAvailable: seats } }, { returnDocument: 'after' }).lean();
+    if (!event)
+        throw new HttpError(404, 'Event not found');
+    return event;
+}
+
+module.exports = {   bookEvent,
+  cancelBooking,
+  getUserBookings,addEventSeats };

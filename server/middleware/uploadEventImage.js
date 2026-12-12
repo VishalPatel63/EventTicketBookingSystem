@@ -1,6 +1,3 @@
-// server/middleware/uploadEventImage.js
-// Event ki ek image (JPEG, PNG ya WebP, maximum 5 MB) disk par save karta hai.
-
 const { randomUUID } = require('crypto');
 const path = require('path');
 const multer = require('multer');
@@ -18,7 +15,6 @@ const IMAGE_EXTENSIONS = {
 const uploadEventImage = multer({
   storage: multer.diskStorage({
     destination: uploadDirectory,
-    // Asli naam nahi, random naam, taki do files ke naam takrayein nahi
     filename: (_req, file, callback) => {
       callback(null, `${randomUUID()}${IMAGE_EXTENSIONS[file.mimetype]}`);
     },
@@ -32,7 +28,6 @@ const uploadEventImage = multer({
   },
 });
 
-/** Saved file ka public URL banata hai (jaise /uploads/abc.jpg). */
 function getUploadedImageUrl(filename) {
   return `/uploads/${path.basename(filename)}`;
 }
