@@ -6,7 +6,14 @@ Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
 - [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
+#UI of this Project look like
+#Admin Pages
+<img width="1863" height="877" alt="Screenshot 2026-12-12 142454" src="https://github.com/user-attachments/assets/5bd28530-d6b9-49d3-843c-2e998f3674f1" />
+<img width="1863" height="876" alt="Screenshot 2026-12-12 142440" src="https://github.com/user-attachments/assets/63936368-48be-498b-9b86-f4db9c0682c8" />
+#User Page
+<img width="1862" height="876" alt="Screenshot 2026-12-12 142337" src="https://github.com/user-attachments/assets/5e2c6f98-a82a-4c23-83b9-8495f2e75651" />
+<img width="1862" height="882" alt="Screenshot 2026-12-12 142255" src="https://github.com/user-attachments/assets/4253c9ab-b039-4207-a842-53e97f449f9c" />
+<img width="1917" height="1020" alt="Screenshot 2026-12-12 142244" src="https://github.com/user-attachments/assets/de37fe6e-7992-44cd-a380-bb881e17a5fb" />
 ## React Compiler
 
 The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
@@ -151,6 +158,5 @@ Ticketly allows guests to browse, search, and filter upcoming events, registered
 │   └── tests/               # Unit & integration test suites
 ├── prompts/                 # Unedited AI conversation logs used during development
 └── README.md<img width="1863" height="877" alt="Screenshot 2026-12-12 142454" src="https://github.com/user-attachments/assets/80e1b328-a489-4ca7-af7e-723e73f7537f" />
-
 
 
