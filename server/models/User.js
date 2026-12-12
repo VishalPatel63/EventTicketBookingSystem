@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-
 const userSchema = new mongoose.Schema(
     {
         name:{
@@ -14,7 +13,6 @@ const userSchema = new mongoose.Schema(
             lowercase:true,
             trim:true,
             index:true,
-       
         },
         passwordHash:{
             type:String,

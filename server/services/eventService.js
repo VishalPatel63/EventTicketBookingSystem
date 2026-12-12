@@ -135,19 +135,42 @@ async function findManagedEvents() {
   return Event.find().sort({ dateTime: 1 }).lean();
 }
 
-
-
 async function updateEvent(id, input, imageUrl) {
-  if (!mongoose.isValidObjectId(id)) throw new HttpError(404, 'Event not found');
+  if (!mongoose.isValidObjectId(id)) {
+    throw new HttpError(404, 'Event not found');
+  }
 
+  const { totalSeats, ...changes } = input;
 
-  const { seatsAvailable, ...changes } = input;
-  const update = imageUrl ? { ...changes, imageUrl } : changes;
+  const existing = await Event.findById(id);
 
-  const event = await Event.findByIdAndUpdate(id, update, { new: true, runValidators: true }).lean();
-  if (!event) throw new HttpError(404, 'Event not found');
+  if (!existing) {
+    throw new HttpError(404, 'Event not found');
+  }
 
-  return event;
+  if (totalSeats !== undefined) {
+    const bookedSeats = existing.totalSeats - existing.seatsAvailable;
+
+    if (totalSeats < bookedSeats) {
+      throw new HttpError(
+        400,
+        `Cannot reduce capacity below ${bookedSeats} already booked seats`
+      );
+    }
+
+    existing.totalSeats = totalSeats;
+    existing.seatsAvailable = totalSeats - bookedSeats;
+  }
+
+  Object.assign(existing, changes);
+
+  if (imageUrl) {
+    existing.imageUrl = imageUrl;
+  }
+
+  await existing.save();
+
+  return existing.toObject();
 }
 
 async function deleteEvent(id) {
