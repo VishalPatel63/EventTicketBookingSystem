@@ -88,8 +88,9 @@ async function addEventSeats (eventId, seats){
     if (!Number.isInteger(seats) || seats < 1) {
         throw new HttpError(400, 'Seats must be a whole number of at least 1');
     }
-    if (!isObjectId(eventId))
+if (!mongoose.isValidObjectId(eventId)) {
         throw new HttpError(404, 'Event not found');
+    }
     const event = await Event.findByIdAndUpdate(eventId, { $inc: { seatsAvailable: seats } }, { returnDocument: 'after' }).lean();
     if (!event)
         throw new HttpError(404, 'Event not found');

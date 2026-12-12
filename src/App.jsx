@@ -1,9 +1,9 @@
-
 import { useCallback, useEffect, useState } from 'react'
+import { ToastContainer, toast } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 import { AuthModal } from './components/auth/AuthModal'
 import { BookingModal } from './components/events/BookingModal'
 import { AppHeader } from './components/layout/AppHeader'
-import { Toast } from './components/common/Toast'
 import { AdminPage } from './pages/AdminPage'
 import { BookingsPage } from './pages/BookingsPage'
 import { EventsPage } from './pages/EventsPage'
@@ -41,12 +41,18 @@ function App() {
   const [page, setPage] = useState(getInitialPage)
   const [authMode, setAuthMode] = useState(null)
   const [filters, setFilters] = useState(emptyFilters)
-  const [toast, setToast] = useState('')
   const [bookingEvent, setBookingEvent] = useState(null)
+  const [pendingBookingEvent, setPendingBookingEvent] = useState(null)
 
-  const notify = useCallback((message) => {
-    setToast(message)
-    window.setTimeout(() => setToast(''), 3000)
+  const notify = useCallback((message, type = 'info') => {
+    if (!message) return
+    if (type === 'error') {
+      toast.error(message)
+    } else if (type === 'success') {
+      toast.success(message)
+    } else {
+      toast.info(message)
+    }
   }, [])
 
   const loadEvents = useCallback(async (eventFilters = emptyFilters) => {
@@ -84,31 +90,30 @@ function App() {
     try {
       setEvents(await apiRequest(path))
     } catch (error) {
-      notify(getErrorMessage(error))
+      toast.error(getErrorMessage(error), { toastId: 'load-events-error' })
     }
-  }, [notify])
+  }, [])
 
   const loadAdminEvents = useCallback(async () => {
     try {
       setEvents(await apiRequest('/api/events/admin'))
     } catch (error) {
-      notify(getErrorMessage(error))
+      toast.error(getErrorMessage(error), { toastId: 'load-admin-events-error' })
     }
-  }, [notify])
+  }, [])
 
   const loadBookings = useCallback(async () => {
     try {
       setBookings(await apiRequest('/api/bookings/me'))
     } catch (error) {
-      notify(getErrorMessage(error))
+      toast.error(getErrorMessage(error), { toastId: 'load-bookings-error' })
     }
-  }, [notify])
+  }, [])
+
 
   useEffect(() => {
-    if (!user) return
-
     const timer = window.setTimeout(() => {
-      if (user.role === 'admin') {
+      if (user?.role === 'admin') {
         void loadAdminEvents()
       } else {
         void loadEvents(emptyFilters)
@@ -117,6 +122,16 @@ function App() {
 
     return () => window.clearTimeout(timer)
   }, [user, loadAdminEvents, loadEvents])
+
+  
+  const handleBookRequest = (event) => {
+    if (!user) {
+      setPendingBookingEvent(event)
+      setAuthMode('login')
+      return
+    }
+    setBookingEvent(event)
+  }
 
   const signIn = async (values) => {
     const path = authMode === 'register'
@@ -134,19 +149,28 @@ function App() {
     setUser(response.user)
     setAuthMode(null)
 
-    notify(authMode === 'register' ? 'Account created!' : 'Welcome back!')
+    toast.success(
+      authMode === 'register'
+        ? `Account created! Welcome, ${response.user.name}`
+        : `Welcome back, ${response.user.name}!`
+    )
 
-    const destination = response.user.role === 'admin'
-      ? 'admin'
-      : 'events'
+    const isAdmin = response.user.role === 'admin'
+    const destination = isAdmin ? 'admin' : 'events'
 
     setPage(destination)
     setFilters(emptyFilters)
 
-    if (response.user.role === 'admin') {
+    if (isAdmin) {
+      setPendingBookingEvent(null)
       void loadAdminEvents()
     } else {
       void loadEvents(emptyFilters)
+
+      if (pendingBookingEvent) {
+        setBookingEvent(pendingBookingEvent)
+        setPendingBookingEvent(null)
+      }
     }
   }
 
@@ -156,7 +180,12 @@ function App() {
 
     setUser(null)
     setBookings([])
+    setBookingEvent(null)
+    setPendingBookingEvent(null)
+    setFilters(emptyFilters)
     setPage('events')
+
+    void loadEvents(emptyFilters)
   }
 
   const bookTickets = async (tickets) => {
@@ -168,7 +197,7 @@ function App() {
     })
 
     setBookingEvent(null)
-    notify('Tickets booked successfully!')
+    toast.success('Tickets booked successfully!')
 
     await loadEvents(filters)
   }
@@ -179,14 +208,14 @@ function App() {
         method: 'POST',
       })
 
-      notify('Booking cancelled')
+      toast.info('Booking cancelled & seats restored')
 
       await Promise.all([
         loadBookings(),
         loadEvents(filters),
       ])
     } catch (error) {
-      notify(getErrorMessage(error))
+      toast.error(getErrorMessage(error))
     }
   }
 
@@ -218,15 +247,26 @@ function App() {
 
   return (
     <div className="min-h-screen bg-[#f7f8fc] text-slate-900">
+      <ToastContainer
+        position="bottom-right"
+        autoClose={2800}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        pauseOnHover
+        theme="dark"
+      />
+
       <AppHeader
         user={user}
         page={page}
         onNavigate={navigate}
-        onOpenAuth={setAuthMode}
+        onOpenAuth={(mode) => {
+          setPendingBookingEvent(null)
+          setAuthMode(mode)
+        }}
         onLogout={logout}
       />
-
-      <Toast message={toast} />
 
       {page === 'events' && (
         <EventsPage
@@ -237,7 +277,7 @@ function App() {
           onSearch={() => void loadEvents(filters)}
           onCategoryChange={changeCategory}
           onSignIn={() => setAuthMode('login')}
-          onBook={setBookingEvent}
+          onBook={handleBookRequest}
         />
       )}
 
@@ -259,7 +299,10 @@ function App() {
       {authMode && (
         <AuthModal
           mode={authMode}
-          onClose={() => setAuthMode(null)}
+          onClose={() => {
+            setAuthMode(null)
+            setPendingBookingEvent(null)
+          }}
           onModeChange={setAuthMode}
           onSubmit={signIn}
         />
