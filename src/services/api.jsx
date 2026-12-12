@@ -1,3 +1,4 @@
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 
 export class ApiError extends Error {
   constructor(message, status) {
@@ -5,6 +6,15 @@ export class ApiError extends Error {
     this.name = 'ApiError'
     this.status = status
   }
+}
+
+export function resolveApiUrl(path) {
+  if (!path) return ''
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path
+  }
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`
+  return `${API_BASE_URL}${normalizedPath}`
 }
 
 export async function apiRequest(path, options = {}) {
@@ -23,7 +33,7 @@ export async function apiRequest(path, options = {}) {
     headers.set('Authorization', `Bearer ${token}`)
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(resolveApiUrl(path), {
     ...options,
     headers,
   })
@@ -34,7 +44,7 @@ export async function apiRequest(path, options = {}) {
 
   if (!response.ok) {
     throw new ApiError(
-      data.error || 'Something went wrong',
+      data.error || data.message || 'Something went wrong',
       response.status
     )
   }
