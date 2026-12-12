@@ -15,6 +15,16 @@ The React Compiler is not enabled on this template because of its impact on dev 
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
 
+### 4. Demo / Test Credentials
+
+If you have run the database seed script (or are testing the deployed live preview), you can log in using the following test accounts:
+
+| Role | Email | Password | Access Level |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin@ticketly.com` | `Admin@123` | Create, edit, delete events, and allocate seats |
+| **User** | `user@ticketly.com` | `User@123` | Browse events, book tickets, and cancel own bookings |
+
+> **Note:** On a fresh local database without seeded data, you can create a new account directly via the **Sign up** modal on the homepage (new registrations default to the `user` role).
 
 PS C:\Users\visha\OneDrive\Documents\Desktop\incubyteProject\EventTicketBookingSystem> cd server
 PS C:\Users\visha\OneDrive\Documents\Desktop\incubyteProject\EventTicketBookingSystem\server> npm test
@@ -71,3 +81,76 @@ Tests:       57 passed, 57 total
 Snapshots:   0 total
 Time:        14.956 s, estimated 19 s
 Ran all test suites.
+
+# Ticketly — Event Ticket Booking System
+
+A full-stack **Event Ticket Booking System** built with the **MERN Stack** (MongoDB, Express.js, React, Node.js) and Tailwind CSS, developed following Test-Driven Development (TDD) principles.
+
+Ticketly allows guests to browse, search, and filter upcoming events, registered users to book and manage digital e-ticket passes, and administrators to create, update, delete, and manage event seat inventory.
+
+---
+
+## Table of Contents
+- [Features & Business Rules](#features--business-rules)
+- [Tech Stack](#tech-stack)
+- [Project Architecture](#project-architecture)
+- [Local Setup & Installation](#local-setup--installation)
+- [API Reference](#api-reference)
+- [Screenshots](#screenshots)
+- [Test Report](#test-report)
+- [My AI Usage](#my-ai-usage)
+
+---
+
+## Features & Business Rules
+
+### User & Guest Capabilities
+- **Public Event Storefront:** Browse all upcoming events on the homepage with category pills (`Concert`, `Conference`, `Sports`, `Theatre`), keyword search, date-range filters, price-range presets, and sorting.
+- **Seamless Auth-to-Booking Flow:** Guests can explore all events freely; clicking **Book now** prompts login/registration and automatically resumes the selected event booking.
+- **Smart Ticket Booking:** Interactive ticket stepper with real-time total calculation. Booking is disabled automatically for sold-out or past events.
+- **Digital E-Ticket Passes ("My Bookings"):** View confirmed and cancelled bookings with ticket stub visuals, live countdowns, and one-click cancellation (allowed only before the event starts, restoring cancelled seats back to event inventory).
+
+### Admin Capabilities
+- **Event Management Dashboard:** View real-time inventory metrics, search events via keyboard shortcut (`/` or `Ctrl+K`), and filter by category.
+- **CRUD Operations & Image Upload:** Create, update, and delete events with unique event code enforcement (`CON-LIVE-213`, etc.), auto-code generator, and drag-and-drop cover banner uploads.
+- **Dynamic Seat Allocation:** Add extra seats to existing events (`POST /api/events/:id/add-seats`) without recreating the event.
+
+### Enforced Domain Rules
+1. **Unique Event Code:** Duplicate event codes are rejected on both creation and update.
+2. **Valid Ticket Count:** Ticket quantity must be a whole number $\ge 1$ and $\le$ available seats.
+3. **No Past Event Bookings:** Events whose `date_time` has passed cannot be booked.
+4. **Immutable Price Snapshot:** Each booking stores the `total_price` calculated at the time of booking (`ticket_price * tickets`).
+5. **Single Cancellation Policy:** Only the booking owner can cancel a booking prior to the event start time; duplicate cancellations are rejected.
+
+---
+
+## Tech Stack
+
+- **Frontend:** React, Vite, Tailwind CSS, `react-hook-form`, `react-toastify`, `react-icons` (Lucide)
+- **Backend:** Node.js, Express.js, MongoDB, Mongoose
+- **Authentication & File Handling:** JSON Web Tokens (`JWT`), `bcryptjs`, `Multer`
+- **Testing:** Jest / Vitest, Supertest (Backend API & Business Logic TDD)
+
+---
+
+## Project Architecture
+
+```text
+├── client/                  # React + Vite frontend
+│   ├── src/
+│   │   ├── components/      # AuthModal, BookingModal, BookingCard, EventCard, EventForm, EventList, AppHeader
+│   │   ├── pages/           # EventsPage, BookingsPage, AdminPage
+│   │   ├── services/        # API client wrapper with JWT header injection
+│   │   └── utils/           # Formatting & error extraction helpers
+├── server/                  # Express + MongoDB backend
+│   ├── controllers/         # authController, eventController, bookingController
+│   ├── middleware/          # JWT authentication, adminOnly guard, Multer image upload
+│   ├── models/              # User, Event, Booking Mongoose schemas
+│   ├── routes/              # authRoutes, eventRoutes, bookingRoutes
+│   ├── services/            # Core business logic & validation
+│   └── tests/               # Unit & integration test suites
+├── prompts/                 # Unedited AI conversation logs used during development
+└── README.md<img width="1863" height="877" alt="Screenshot 2026-12-12 142454" src="https://github.com/user-attachments/assets/80e1b328-a489-4ca7-af7e-723e73f7537f" />
+
+
+
